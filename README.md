@@ -4,6 +4,32 @@ Six PowerShell tools for Windows troubleshooting, recovery and offline VM backup
 
 [Firewall](#audit-windows-firewall) · [Health](#check-system-health) · [VM backup](#back-up-an-offline-vm) · [Inventory](#get-a-system-inventory) · [Network](#check-network-health) · [Folder repair](#repair-folders-after-onedrive-removal)
 
+## Windows test results
+
+On December 30, 2026, all four test scripts passed on Windows 11 Pro 25H2 (x64), PowerShell 7.6.11 and 7-Zip 26.06. Install 7-Zip before running the full suite. The backup test looks for `C:\Program Files\7-Zip\7z.exe` by default.
+
+| Tool | Coverage |
+| --- | --- |
+| Inventory, network, firewall and health | Ran on a live Windows PC. Automated checks also used sample Windows data and local loopback connections. |
+| VM backup | Archived and extracted two temporary sample files and compared their hashes. A full VM boot after restoration remains untested. |
+| OneDrive repair | Preview ran against live folder mappings. Automated tests used temporary files. Registry writes and rollback remain untested. |
+
+Run all four scripts from the repository root. This reports each result and throws at the end if any script failed.
+
+```powershell
+$failed = @()
+foreach ($test in Get-ChildItem -File -Filter 'Test*.ps1') {
+    try {
+        & $test.FullName
+        Write-Host "PASS $($test.Name)"
+    } catch {
+        $failed += $test.Name
+        Write-Warning "$($test.Name) failed. $_"
+    }
+}
+if ($failed.Count) { throw "Failed tests: $($failed -join ', ')" }
+```
+
 ## Audit Windows Firewall
 
 [Get-FirewallAudit.ps1](Windows/Get-FirewallAudit.ps1) reads firewall profiles and enabled inbound allow rules from ActiveStore. It requires the Windows NetSecurity module. No policy changes are made.
