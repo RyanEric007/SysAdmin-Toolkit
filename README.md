@@ -1,6 +1,29 @@
 # SysAdmin Toolkit
 
-PowerShell tools for troubleshooting Windows profiles and recovering local folders.
+PowerShell tools for diagnosing network connections and recovering Windows profile folders.
+
+## Check network health
+
+[Test-NetworkHealth.ps1](Windows/Test-NetworkHealth.ps1) lists active non-loopback adapters, IP addresses, gateways and DNS servers. Run from the repository root in PowerShell 7.2 or newer. The default command stays local and makes no configuration changes.
+
+```powershell
+(.\Windows\Test-NetworkHealth.ps1).Adapters | Format-List
+
+# Check one service you expect to be available
+.\Windows\Test-NetworkHealth.ps1 -ComputerName example.com -Port 443 -TimeoutSeconds 5
+```
+
+With a hostname, the script uses the system resolver and then attempts a TCP connection. An IP address skips name resolution. Port 443 is the default. The timeout applies separately to resolution and connection.
+
+| Result | What to check next |
+| --- | --- |
+| Resolution failed | Check spelling, configured DNS servers and whether the name requires a VPN. TCP was skipped. |
+| TCP failed | Read Detail. Verify the service is listening on the expected port and check routing and firewall rules. |
+| TCP connected | ConnectedTo shows the endpoint. Check TLS or the application separately if the service still fails. |
+
+The report is a PowerShell object. Check its Tcp property in automation. Connection failures are reported as data. Review addresses before sharing output.
+
+Run `pwsh -NoProfile -File ./Test-NetworkHealth.Tests.ps1` for local inventory, loopback, closed-port and input validation tests.
 
 ## Repair folders after OneDrive removal
 
