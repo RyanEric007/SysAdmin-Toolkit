@@ -1,6 +1,36 @@
 # SysAdmin Toolkit
 
-PowerShell tools for diagnosing network connections and recovering Windows profile folders.
+PowerShell tools for inventorying Windows PCs, diagnosing network connections and recovering profile folders.
+
+## Get a system inventory
+
+Use [Get-SystemInventory.ps1](Windows/Get-SystemInventory.ps1) to capture a PC's configuration before troubleshooting or upgrading it. Keep [InventoryTools.ps1](Windows/InventoryTools.ps1) beside the script. Run from the repository root in 64-bit PowerShell 7.2 or later on Windows.
+
+```powershell
+$pc = .\Windows\Get-SystemInventory.ps1
+$pc | Format-List Manufacturer, Model, OS, Version, Build, Architecture, LastBoot, MemoryGiB
+$pc.Processors | Format-Table
+$pc.Graphics | Format-Table
+$pc.Volumes | Sort-Object FreePercent | Format-Table
+$pc.Issues
+```
+
+Volumes are local fixed drives. Capacity and free space use GiB. A blank percentage means the capacity or free space was unavailable. Check Issues before relying on a partial report.
+
+### Optional software inventory and export
+
+```powershell
+$pc = .\Windows\Get-SystemInventory.ps1 -IncludeSoftware
+$pc.Software | Format-Table Name, Version, Publisher, Scope
+$pc.Issues
+
+# Save outside the repository without replacing an existing report
+$pc | ConvertTo-Json -Depth 6 | Out-File "$HOME/system-inventory.json" -NoClobber
+```
+
+Software comes from the machine, 32-bit machine and current-user uninstall registry entries. Portable apps, Store apps and installations for other users may be missing. The script omits usernames, serial numbers and installation paths from its selected fields. Review software names and versions before sharing a report.
+
+Run `pwsh -NoProfile -File ./Test-SystemInventory.Tests.ps1` for offline tests using simulated CIM and registry responses.
 
 ## Check network health
 
