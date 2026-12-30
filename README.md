@@ -1,12 +1,35 @@
 # SysAdmin Toolkit
 
-Six PowerShell tools for Windows troubleshooting, recovery and offline VM backups. Run the examples from the repository root in 64-bit PowerShell 7.2 or later on Windows.
+Seven tools for Windows troubleshooting, recovery and offline VM backups. Run the examples from the repository root in 64-bit PowerShell 7.2 or later on Windows.
 
-[Firewall](#audit-windows-firewall) · [Health](#check-system-health) · [VM backup](#back-up-an-offline-vm) · [Inventory](#get-a-system-inventory) · [Network](#check-network-health) · [Folder repair](#repair-folders-after-onedrive-removal)
+[SuperTools](#supertools) · [Firewall](#audit-windows-firewall) · [Health](#check-system-health) · [VM backup](#back-up-an-offline-vm) · [Inventory](#get-a-system-inventory) · [Network](#check-network-health) · [Folder repair](#repair-folders-after-onedrive-removal)
+
+## SuperTools
+
+[SuperTools.bat](Windows/SuperTools.bat) starts [Install-SuperTools.ps1](Windows/Install-SuperTools.ps1) using Windows PowerShell 5.1. Keep both files together. Setup creates shortcuts under the current user's Desktop in **SuperTools**, including redirected desktops. It does not run the shortcuts or request elevation.
+
+```powershell
+# Preview from the repository root. No shortcuts are written.
+.\Windows\SuperTools.bat /preview
+
+# Install after reviewing the preview
+.\Windows\SuperTools.bat
+```
+
+The catalog includes 60 entries across ten categories. Missing console targets such as RSAT tools are skipped. Some actions require optional Windows components, WinGet, supported hardware or administrator access when opened. Existing shortcuts are preserved. If you have an older SuperTools folder, move it aside before setup so old scripts stay separate.
+
+- **SystemTools, AdminTools, HiddenTools and HiddenToolsPlus** provide access to management consoles, settings and shell folders.
+- **DebuggingTools, SpeedTweaks and EvaluationTools** include diagnostics, package upgrades, power settings and activation. Review prompts carefully. Save work before restarting Explorer.
+- **ReportsTools** saves timestamped reports under `%LOCALAPPDATA%\SuperTools\Reports`. Windows generates its Wi-Fi report under ProgramData. Reports can contain device, user and network details. Keep them private.
+- **DefenderTools and Launchers** include status checks, protection controls and elevated terminals. Approve UAC only for actions you intended to start.
+
+Setup preserves existing files. To uninstall, remove only the shortcuts it created. Removing a shortcut does not reverse any actions you ran.
+
+The catalog test checks names, targets and command syntax without launching actions. Windows shortcut creation and interactive behavior still need live testing. For a smoke test, preview, install, open System Information, then run setup again and check that existing links are kept.
 
 ## Windows test results
 
-On December 30, 2026, all four test scripts passed on Windows 11 Pro 25H2 (x64), PowerShell 7.6.11 and 7-Zip 26.06. Install 7-Zip before running the full suite. The backup test looks for `C:\Program Files\7-Zip\7z.exe` by default.
+On December 30, 2026, the four original test scripts passed on Windows 11 Pro 25H2 (x64), PowerShell 7.6.11 and 7-Zip 26.06. Install 7-Zip before running the full suite. The backup test looks for `C:\Program Files\7-Zip\7z.exe` by default.
 
 | Tool | Coverage |
 | --- | --- |
@@ -14,7 +37,7 @@ On December 30, 2026, all four test scripts passed on Windows 11 Pro 25H2 (x64),
 | VM backup | Archived and extracted two temporary sample files and compared their hashes. A full VM boot after restoration remains untested. |
 | OneDrive repair | Preview ran against live folder mappings. Automated tests used temporary files. Registry writes and rollback remain untested. |
 
-Run all four scripts from the repository root. This reports each result and throws at the end if any script failed.
+Run all test scripts from the repository root. This reports each result and throws at the end if any script failed.
 
 ```powershell
 $failed = @()
