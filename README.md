@@ -1,6 +1,63 @@
 # SysAdmin Toolkit
 
-PowerShell tools for inventorying Windows PCs, diagnosing network connections and recovering profile folders.
+Six PowerShell tools for Windows troubleshooting, recovery and offline VM backups. Run the examples from the repository root in 64-bit PowerShell 7.2 or later on Windows.
+
+[Firewall](#audit-windows-firewall) · [Health](#check-system-health) · [VM backup](#back-up-an-offline-vm) · [Inventory](#get-a-system-inventory) · [Network](#check-network-health) · [Folder repair](#repair-folders-after-onedrive-removal)
+
+## Audit Windows Firewall
+
+[Get-FirewallAudit.ps1](Windows/Get-FirewallAudit.ps1) reads firewall profiles and enabled inbound allow rules from ActiveStore. It requires the Windows NetSecurity module. No policy changes are made.
+
+```powershell
+$audit = .\Windows\Get-FirewallAudit.ps1
+$audit.Profiles | Format-Table
+$audit.Rules | Where-Object AnyRemoteAddress |
+    Format-Table Name, Profile, Protocol, LocalPort, Program, Service
+$audit.Issues
+```
+
+AnyRemoteAddress flags a literal Any remote address filter. Check the profile, program, service and local binding before drawing conclusions. The report does not evaluate every filter, blocking rule, listener or upstream firewall. It cannot establish internet reachability. Review Issues for incomplete filter data.
+
+## Check system health
+
+[Get-SystemHealth.ps1](Windows/Get-SystemHealth.ps1) reports free physical memory, CPU utilization, free space on fixed volumes and the number of critical System log events.
+
+```powershell
+$checks = .\Windows\Get-SystemHealth.ps1 -MinFreePercent 15 -HighCpuPercent 90 -Hours 24
+$checks | Format-Table -AutoSize
+$checks | Where-Object Status -ne 'OK'
+```
+
+Review means free memory or disk space fell below the minimum, CPU reached the threshold, or at least one critical event occurred. Unknown means the measurement was unavailable. Repeat high CPU readings before investigating sustained load. Check Event Viewer for timestamps and event details.
+
+## Back up an offline VM
+
+[Backup-VM.ps1](Windows/Backup-VM.ps1) archives a single self-contained VM directory. Install 7-Zip in its default location or specify the executable with `-SevenZip`. Use an existing destination outside the source. Maximum LZMA2 compression uses a 256 MiB dictionary and can require substantial RAM and time.
+
+1. Shut down the guest completely, close the hypervisor and verify all disks and snapshot dependencies are inside the VM folder. External disks and linked clone parents are excluded.
+2. Preview the paths. Keep the source unchanged throughout the backup. The offline switch is your confirmation. Lock detection alone cannot verify shutdown.
+
+```powershell
+$vm = @{
+    Source = 'C:\Media\Virtual Machines\UbuntuSvr'
+    Destination = 'D:\VM Archives'
+}
+.\Windows\Backup-VM.ps1 @vm -WhatIf
+$archive = .\Windows\Backup-VM.ps1 @vm -Offline
+$archive.FullName
+```
+
+The script rejects links, offline entries and common lock or suspend files. It preserves the source, tests the temporary archive with 7-Zip and assigns a unique final name only after success. Check for leftover partial archives after failure. Archives are unencrypted. Store them on protected storage.
+
+3. Extract into a new empty directory. Check the restored files and boot a separate copy with networking disconnected before relying on it. The archive test alone cannot verify bootability.
+
+```powershell
+& "$env:ProgramFiles\7-Zip\7z.exe" x $archive.FullName '-oD:\RestoreTest'
+```
+
+### Test these three tools
+
+Run `pwsh -NoProfile -File ./Test-AdminTools.Tests.ps1`. This uses simulated Windows firewall and health data and a real 7-Zip round trip with temporary sample files. On a Windows test machine, compare the live reports with Windows Defender Firewall, Task Manager and Event Viewer.
 
 ## Get a system inventory
 
