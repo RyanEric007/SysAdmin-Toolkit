@@ -1,8 +1,8 @@
 # SysAdmin Toolkit
 
-Seven tools for Windows troubleshooting, recovery and offline VM backups. Run the examples from the repository root in 64-bit PowerShell 7.2 or later on Windows.
+Seven tools for Windows troubleshooting, recovery and offline VM backups. Start in the repository root with 64-bit PowerShell 7.2 or later. The SuperTools launcher invokes Windows PowerShell 5.1.
 
-[SuperTools](#supertools) · [Firewall](#audit-windows-firewall) · [Health](#check-system-health) · [VM backup](#back-up-an-offline-vm) · [Inventory](#get-a-system-inventory) · [Network](#check-network-health) · [Folder repair](#repair-folders-after-onedrive-removal)
+[SuperTools](#supertools) · [Windows tests](#windows-test-results) · [Firewall](#audit-windows-firewall) · [Health](#check-system-health) · [VM backup](#back-up-an-offline-vm) · [Inventory](#get-a-system-inventory) · [Network](#check-network-health) · [Folder repair](#repair-folders-after-onedrive-removal)
 
 ## SuperTools
 
@@ -104,7 +104,7 @@ The script rejects links, offline entries and common lock or suspend files. It p
 & "$env:ProgramFiles\7-Zip\7z.exe" x $archive.FullName '-oD:\RestoreTest'
 ```
 
-### Test these three tools
+### Test firewall, system health and VM backup
 
 Run `pwsh -NoProfile -File ./Test-AdminTools.Tests.ps1`. This uses simulated Windows firewall and health data and a real 7-Zip round trip with temporary sample files. On a Windows test machine, compare the live reports with Windows Defender Firewall, Task Manager and Event Viewer.
 
